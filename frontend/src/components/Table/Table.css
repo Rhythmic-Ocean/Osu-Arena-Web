@@ -1,0 +1,67 @@
+.table-card {
+  background-color: #fff;
+  border: 5px solid beige;
+  padding: 16px 20px;
+  color: #111;
+  overflow-x: auto;
+  transition: border-color 0.2s ease;
+}
+
+
+.table-card h3 {
+  margin: 0 0 14px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ff66aa;
+}
+
+.table-card.error {
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+.table-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.table-card th {
+  color: rebeccapurple;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 10px;
+  border-bottom: 1px solid #333;
+  white-space: nowrap;
+}
+
+.table-card td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #262626;
+  color: #111;
+  white-space: nowrap;
+}
+
+.table-card tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table-card tbody tr:hover {
+  background-color: pink;
+}
+
+.table-card tbody tr td:first-child {
+  color: #ff66aa;
+  font-weight: 700;
+}
+
+.table-leagueIcon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  /* Prevents the image from stretching if it isn't perfectly square */
+  vertical-align: middle;
+}
