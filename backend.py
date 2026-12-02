@@ -18,7 +18,12 @@ class QuartApp:
         self.app = Quart(__name__)
         self.app = cors(
             self.app,
-            allow_origin=["http://localhost:5173", "http://127.0.0.1:5173"],
+            allow_origin=[
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+                "https://www.osu-arena.com",
+                "https://osu-arena.com",
+            ],
             allow_credentials=True,
         )
 
