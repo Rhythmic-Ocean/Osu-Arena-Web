@@ -10,6 +10,7 @@ from backend_utils.enums import (
     TableMiscellaneous,
     DiscordOsuColumn,
 )
+from backend_utils.enums.status import FuncStatus
 from .enums.tables_internals import ChallengeUserColumn
 
 
@@ -251,7 +252,7 @@ class WebDatabaseHandler:
             )
             return []
 
-    async def get_player(self, discord_id: int) -> dict[str, Any] | None:
+    async def get_player(self, discord_id: int) -> dict[str, Any] | None | FuncStatus:
         """|coro|
         Retrieves a user's full profile including stats from both the main
         'discord_osu' table and their specific league table.
@@ -340,3 +341,137 @@ class WebDatabaseHandler:
                 f"Error checking player <@{discord_id}>",
             )
             return None
+
+    async def _get_player_from_league(
+        self, league_table: str, discord_id: int, osu_username: str
+    ) -> dict[str, Any] | FuncStatus:
+        """|coro|
+        Retrieves a user's specific data from a league table.
+
+        Parameters
+        -----------
+        league_table : :class:`str`
+            The name of the league table.
+        discord_id : :class:`int`
+            The user's Discord ID.
+        osu_username : :class:`str`
+            The user's osu! username.
+
+        Returns
+        -----------
+        :class:`dict`[:class:`str`, :class:`Any`] | :class:`FuncStatus`
+            The user's league-specific data, or FuncStatus.ERROR if not found.
+        """
+        query_selector = [
+            LeagueColumn.INITIAL_PP,
+            LeagueColumn.PP_CHANGE,
+            LeagueColumn.II,
+        ]
+        try:
+            response = (
+                await self.supabase_client.table(league_table)
+                .select(", ".join(query_selector))
+                .eq(LeagueColumn.DISCORD_ID, discord_id)
+                .maybe_single()
+                .execute()
+            )
+
+            if response and response.data:
+                return response.data
+
+            raise Exception(
+                f"Data Integrity Error: User <@{discord_id}> exists in 'discord_osu' "
+                f"but is missing from league table '{league_table}'."
+            )
+
+        except Exception as error:
+            await self.log_handler.report_error(
+                "DatabaseHandler._get_player_from_league()", error
+            )
+            return FuncStatus.ERROR
+
+    async def get_league_rank(self, league_table: str, pp_change: int) -> int:
+        """|coro|
+        Calculates the player's rank within their league based on pp_change.
+
+        Parameters
+        -----------
+        league_table : :class:`str`
+            The name of the league table (e.g., 'gold', 'silver').
+        pp_change : :class:`int`
+            The player's current seasonal pp_change.
+
+        Returns
+        -----------
+        :class:`int`
+            The 1-based rank (e.g., 1 for top, 2 for second).
+        """
+        try:
+            response = await (
+                self.supabase_client.table(league_table)
+                .select("*", count="exact", head=True)
+                .gt(LeagueColumn.PP_CHANGE, pp_change)
+                .execute()
+            )
+            return (response.count if response.count is not None else 0) + 1
+        except Exception as error:
+            await self.log_handler.report_error(
+                "DatabaseHandler.get_league_rank()", error
+            )
+            return 0
+
+    async def get_seasonal_points_rank(self, seasonal_points: int) -> int:
+        """|coro|
+        Calculates the player's rank across all players based on seasonal_points.
+
+        Parameters
+        -----------
+        seasonal_points : :class:`int`
+            The player's current seasonal points.
+
+        Returns
+        -----------
+        :class:`int`
+            The 1-based rank (e.g., 1 for top, 2 for second).
+        """
+        try:
+            response = await (
+                self.supabase_client.table(TableMiscellaneous.DISCORD_OSU)
+                .select("*", count="exact", head=True)
+                .gt(DiscordOsuColumn.SEASONAL_POINTS, seasonal_points)
+                .execute()
+            )
+            return (response.count if response.count is not None else 0) + 1
+        except Exception as error:
+            await self.log_handler.report_error(
+                "DatabaseHandler.get_seasonal_points_rank()", error
+            )
+            return 0
+
+    async def get_universal_points_rank(self, points: int) -> int:
+        """|coro|
+        Calculates the player's rank across all players based on total points.
+
+        Parameters
+        -----------
+        points : :class:`int`
+            The player's current total (universal) points.
+
+        Returns
+        -----------
+        :class:`int`
+            The 1-based rank (e.g., 1 for top, 2 for second).
+        """
+        try:
+            response = await (
+                self.supabase_client.table(TableMiscellaneous.DISCORD_OSU)
+                .select("*", count="exact", head=True)
+                .gt(DiscordOsuColumn.POINTS, points)
+                .execute()
+            )
+            return (response.count if response.count is not None else 0) + 1
+        except Exception as error:
+            await self.log_handler.report_error(
+                "DatabaseHandler.get_universal_points_rank()", error
+            )
+            return 0
