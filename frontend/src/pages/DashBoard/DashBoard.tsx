@@ -50,7 +50,7 @@ export default function DashBoard() {
     return () => {
       isCancelled = true;
     };
-  }, [osu_username, discord_id]);
+  }, [osu_username, discord_id, retryCount]);
 
   if (loading) {
     return (
