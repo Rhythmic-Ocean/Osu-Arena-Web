@@ -36,6 +36,7 @@ class DiscordOsuColumn(StrEnum):
     GLOBAL_RANK = "global_rank"
     FUTURE_LEAGUE = "future_league"
     DISCORD_ID = "discord_id"
+    CREATED_AT = "created_at"
     II = "ii"
     TOP_PLAY_MAP = "top_play_map"
     TOP_PLAY_PP = "top_play_pp"

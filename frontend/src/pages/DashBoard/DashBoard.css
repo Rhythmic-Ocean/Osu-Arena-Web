@@ -1,0 +1,666 @@
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.profile-identity {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.profile-node {
+  flex: 0 1 280px;
+  display: flex;
+  justify-content: center;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.profile-node:hover {
+  transform: translateY(-4px) scale(1.03);
+  opacity: 0.92;
+}
+
+/* Offsets the slightly smaller side avatars so all 3 avatar centers line up */
+.side-node {
+  margin-top: 10px;
+}
+
+.osu-profile,
+.discord-profile,
+.arena-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.osu-profile h2,
+.discord-profile h2,
+.arena-profile h2 {
+  margin: 0.5rem 0 0 0;
+  font-size: 1.45rem;
+}
+
+/* Dotted Connector Lines */
+.profile-connector {
+  flex: 1;
+  min-width: 40px;
+  max-width: 140px;
+  height: 0;
+  margin-top: 72px;
+  /* lines up horizontally with the center of the avatars */
+  border-top: 3px dotted #999;
+}
+
+.connector-osu {
+  border-top-color: #ff66aa;
+}
+
+.connector-discord {
+  border-top-color: #5865F2;
+}
+
+/* Avatars */
+.osu-pic,
+.discord-pic,
+.arena-pic {
+  position: relative;
+  display: inline-block;
+}
+
+.osu-avatar,
+.discord-avatar {
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.osu-avatar {
+  border: 5px solid #ff66aa;
+}
+
+.discord-avatar {
+  border: 5px solid #5865F2;
+}
+
+.arena-avatar {
+  width: 135px;
+  height: 135px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 5px solid rebeccapurple;
+}
+
+/* Corner Badges */
+.osu-logo {
+  position: absolute;
+  bottom: 0px;
+  right: -14px;
+  width: 72px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+.arena-logo {
+  position: absolute;
+  bottom: 4px;
+  right: -4px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.discord-logo {
+  position: absolute;
+  bottom: -6px;
+  right: -12px;
+  width: 54px;
+  height: 54px;
+}
+
+/* Stats & Roles */
+.osu-global-stats,
+.arena-stats {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.osu-stat-badge,
+.stat-badge {
+  color: #666;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.roles-container {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.discord-role {
+  border: 1px solid #444;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+/* Tooltips */
+.stat-badge,
+.role-more {
+  position: relative;
+  cursor: default;
+}
+
+.stat-badge::after,
+.role-more::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 130%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #18181c;
+  color: #fff;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 10;
+}
+
+.stat-badge:hover::after,
+.stat-badge:hover::after {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .profile-identity {
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .side-node {
+    margin-top: 0;
+  }
+
+  .profile-connector {
+    display: none;
+  }
+}
+
+.skeleton-identity {
+  pointer-events: none;
+}
+
+.skeleton-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e6e6eb 25%, #f3f3f7 50%, #e6e6eb 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite ease-in-out;
+}
+
+.skeleton-avatar-side {
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+}
+
+.skeleton-avatar-center {
+  width: 135px;
+  height: 135px;
+  border-radius: 50%;
+}
+
+.skeleton-line-sm {
+  width: 160px;
+  height: 14px;
+  border-radius: 6px;
+}
+
+.skeleton-line-lg {
+  width: 120px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.skeleton-connector {
+  opacity: 0.4;
+}
+
+.loading-caption {
+  text-align: center;
+  color: #888;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Stats Grid Layout */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 1.5rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.card {
+  border: 1px solid #e0e0e6;
+  overflow: hidden;
+  border: 5px solid beige;
+}
+
+/* Left Card: Arena Stats */
+.arena-stats-card {
+  background: #ffffff;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.card-title {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.1rem;
+  color: #333;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 0.5rem;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.stat-label {
+  color: #666;
+}
+
+.stat-sub {
+  color: #888;
+  font-size: 0.82rem;
+  font-weight: normal;
+}
+
+.stat-divider {
+  margin: 0 0.4rem;
+  color: #bbb;
+}
+
+.positive {
+  color: #16a34a;
+}
+
+.negative {
+  color: #dc2626;
+}
+
+.league-transition {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.league-mini-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.league-arrow {
+  color: #888;
+  font-weight: bold;
+}
+
+/* Right Card: Top Play */
+.top-play-card {
+  position: relative;
+  display: flex;
+  background-size: cover;
+  background-position: center;
+  text-decoration: none;
+  color: #ffffff;
+  min-height: 220px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.top-play-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.top-play-overlay {
+  width: 100%;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(to top,
+      rgba(18, 18, 24, 0.92) 0%,
+      rgba(18, 18, 24, 0.65) 55%,
+      rgba(18, 18, 24, 0.45) 100%);
+}
+
+.top-play-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-play-tag {
+  background: rebeccapurple;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.play-date {
+  font-size: 0.82rem;
+  color: #d4d4dc;
+}
+
+.song-title {
+  text-decoration: none;
+  color: white;
+  margin: 0.75rem 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.song-title:hover {
+  transform: translateY(-1px) scale(1.03);
+  opacity: 0.92;
+}
+
+.play-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.rank-letter {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin-right: 0.25rem;
+}
+
+.rank-SS,
+.rank-SSH,
+.rank-S,
+.rank-SH {
+  color: #facc15;
+}
+
+.rank-A {
+  color: #4ade80;
+}
+
+.rank-B {
+  color: #60a5fa;
+}
+
+.rank-C {
+  color: #c084fc;
+}
+
+.rank-D {
+  color: #f87171;
+}
+
+.pp-value {
+  font-weight: 700;
+  color: #ff66aa;
+  font-size: 1.05rem;
+}
+
+.metric-pill {
+  background: rgba(255, 255, 255, 0.14);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+.mods {
+  background: #ff66aa;
+  color: #fff;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.rivals-card {
+  background-color: #fff;
+  border: 5px solid beige;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 20px;
+  color: #111;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.rivals-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.rivals-header .card-title {
+  margin: 0;
+  padding: 0;
+  border-bottom: none;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ff66aa;
+}
+
+
+
+.rivals-table-wrapper {
+  overflow-x: auto;
+}
+
+.rivals-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.rivals-table th {
+  color: rebeccapurple;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 10px;
+  border-bottom: 1px solid #333;
+  white-space: nowrap;
+}
+
+.rivals-table th:last-child {
+  text-align: center;
+}
+
+.rivals-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #262626;
+  color: #111;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.rivals-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rivals-table tbody tr:hover {
+  background-color: pink;
+}
+
+/* Status Column */
+
+.matchup-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.rival-league-badge {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.rival-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rival-player:hover {
+  transform: scale(1.1);
+  opacity: 0.85;
+}
+
+.rival-profile {
+  text-decoration: none;
+  color: black;
+}
+
+.rival-avatar {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+.winner-cell {
+  white-space: nowrap;
+  text-align: center;
+}
+
+.profile-not-found {
+  max-width: 480px;
+  margin: 4rem auto;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  background: rebeccapurple;
+  border: 1px solid rgba(255, 102, 171, 0.25);
+}
+
+.pnf-badge {
+  font-weight: 700;
+  color: #ff66ab;
+  margin-bottom: 1rem;
+}
+
+.pnf-title {
+  color: #ffffff;
+}
+
+.pnf-message {
+  font-size: 0.95rem;
+  color: #b4b4c4;
+}
+
+.pnf-warning {
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: red;
+}
+
+.pnf-username {
+  color: #ff66ab;
+  font-weight: 600;
+}
+
+.pnf-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pnf-btn {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+
+.pnf-btn-primary {
+  background: #ff66ab;
+  color: #121218;
+  border: 1px solid #ff66ab;
+}
+
+.pnf-btn-primary:hover {
+  background: #ff80b9;
+}
+
+.pnf-btn-secondary {
+  background: transparent;
+  color: #e4e4ec;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.pnf-btn-secondary:hover {
+  border-color: rgba(255, 102, 171, 0.5);
+  background: rgba(255, 255, 255, 0.05);
+}

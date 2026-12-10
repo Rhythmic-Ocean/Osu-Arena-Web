@@ -1,10 +1,12 @@
 import asyncio
 import sys
 import logging
+import discord
 from supabase import AsyncClient
 from osu import AsynchronousAuthHandler, AsynchronousClient, Scope
 
 from backend_utils import LogHandler
+from backend_utils.discord_api_handler import DiscordAPI_Handler
 
 
 class InitExterns:
@@ -13,12 +15,13 @@ class InitExterns:
         self.logger = getattr(log_handler, "logger", logging.getLogger("InitExterns"))
 
         self.supabase_client = None
+        self.discord_client = None
         self.osu_client = None
         self.osu_auth = None
 
     async def setup_supabase_client(
         self, supabase_url: str, supabase_key: str
-    ) -> AsyncClient:
+    ) -> AsyncClient | None:
         max_tries = 3
         self.logger.info("-------------------")
         self.logger.info("Creating Supabase Client....")
@@ -54,7 +57,7 @@ class InitExterns:
 
     async def setup_osu_client(
         self, osu_auth: AsynchronousAuthHandler
-    ) -> AsynchronousClient:
+    ) -> AsynchronousClient | None:
         max_tries = 3
         self.logger.info("-------------------")
         self.logger.info("Creating Osu Client....")
@@ -86,7 +89,7 @@ class InitExterns:
 
     async def setup_osu_auth(
         self, osu_client_id: int, osu_client_sec: str, redirect_url: str
-    ) -> AsynchronousAuthHandler:
+    ) -> AsynchronousAuthHandler | None:
         max_tries = 3
         self.logger.info("-------------------")
         self.logger.info("Creating Osu Auth Handler....")
@@ -120,3 +123,10 @@ class InitExterns:
                         "Retrying in 5 seconds..."
                     )
                     await asyncio.sleep(5)
+
+    def setup_discord_client(self) -> discord.Client:
+        self.logger.info("-------------------")
+        self.logger.info("Creating Discord Client....")
+        intents = discord.Intents.default()
+        client = discord.Client(intents=intents)
+        return client

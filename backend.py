@@ -1,6 +1,7 @@
 import os
 from quart import Quart
 
+from backend_utils.web_viewer import UserProfileAPI, UserRivalsAPI, UserTopPlayAPI
 from load_env import ENV
 from backend_utils import (
     WebHelper,
@@ -40,10 +41,6 @@ class QuartApp:
 
     def register_routes(self):
 
-        # dash_view = DashboardView.as_view(
-        #     "dashboard",
-        # )
-        # self.app.add_url_rule("/dashboard", view_func=dash_view, methods=["GET"])
         auth_view = AuthCallbackAPI.as_view(
             "oauth", get_helper_func=self.get_web_helper
         )
@@ -75,6 +72,28 @@ class QuartApp:
         )
         self.app.add_url_rule(
             "/api/tables/<table_name>", view_func=table_view, methods=["GET"]
+        )
+
+        top_play_view = UserTopPlayAPI.as_view(
+            "fetch_user_top_play", get_helper_func=self.get_web_helper
+        )
+        self.app.add_url_rule(
+            "/api/top_play/<discord_id>", view_func=top_play_view, methods=["GET"]
+        )
+
+        profile_view = UserProfileAPI.as_view(
+            "profile_view", get_helper_func=self.get_web_helper
+        )
+        self.app.add_url_rule(
+            "/api/profile/<osu_username>/<int:discord_id>",
+            view_func=profile_view,
+            methods=["GET"],
+        )
+        user_rivals_view = UserRivalsAPI.as_view(
+            "user_rivals_view", get_helper_func=self.get_web_helper
+        )
+        self.app.add_url_rule(
+            "/api/rivals/<osu_username>", view_func=user_rivals_view, methods=["GET"]
         )
 
     ### ONLY FOR LOCAL DEBUGGING

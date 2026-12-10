@@ -4,6 +4,8 @@ from .web_helper import WebHelper
 from .web_viewer import AuthCallbackAPI, CurrentUserAPI
 from .video_api import LatestVideosAPI
 from .tables_api import TableFetchAPI
+from .discord_api_handler import DiscordAPI_Handler
+from .osu_api_handler import OsuAPI_Handler
 
 from .enums import (
     TableAll,
@@ -45,6 +47,8 @@ __all__ = [
     "CurrentUserAPI",
     "LogHandler",
     "InitExterns",
+    "DiscordAPI_Handler",
+    "OsuAPI_Handler",
     # Table Namespaces
     "TableAll",
     "TablesLeagues",

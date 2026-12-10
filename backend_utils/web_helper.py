@@ -1,5 +1,9 @@
 from __future__ import annotations
+import asyncio
 import time
+
+from backend_utils.discord_api_handler import DiscordAPI_Handler
+from backend_utils.osu_api_handler import OsuAPI_Handler
 # import time
 
 from .web_db_handler import WebDatabaseHandler
@@ -39,28 +43,53 @@ LEAGUE_MODES = {
 
 
 class WebHelper:
-    def __init__(self, log_handler):
-        self.log_handler: LogHandler = log_handler
-        self.osu_auth: Optional[AsynchronousAuthHandler] = None
-        self.supabase_client: Optional[AsyncClient] = None
-        self.osu_client: Optional[AsynchronousClient] = None
-        self.db_handler: WebDatabaseHandler = None
+    def __init__(
+        self,
+        log_handler: LogHandler,
+        osu_auth: AsynchronousAuthHandler,
+        supabase_client: AsyncClient,
+        osu_client: AsynchronousClient,
+        db_handler: WebDatabaseHandler,
+        osu_api_handler: OsuAPI_Handler,
+        discord_api_handler: DiscordAPI_Handler,
+    ):
+        self.log_handler = log_handler
+        self.osu_auth = osu_auth
+        self.supabase_client = supabase_client
+        self.osu_client = osu_client
+        self.db_handler = db_handler
+        self.osu_api_handler = osu_api_handler
+        self.discord_api_handler = discord_api_handler
 
     @classmethod
-    async def create(cls, log_handler) -> WebHelper:
-        self = cls(log_handler)
-
+    async def create(cls, log_handler: LogHandler) -> WebHelper:
         init_obj = InitExterns(log_handler)
-        self.osu_auth = await init_obj.setup_osu_auth(
+
+        assert ENV.AUTH_ID and ENV.AUTH_TOKEN and ENV.REDIRECT_URL
+        assert ENV.SUPABASE_URL and ENV.SUPABASE_KEY
+
+        osu_auth = await init_obj.setup_osu_auth(
             ENV.AUTH_ID, ENV.AUTH_TOKEN, ENV.REDIRECT_URL
         )
-        self.supabase_client = await init_obj.setup_supabase_client(
+        supabase_client = await init_obj.setup_supabase_client(
             ENV.SUPABASE_URL, ENV.SUPABASE_KEY
         )
-        self.osu_client = await init_obj.setup_osu_client(self.osu_auth)
-        self.db_handler = WebDatabaseHandler(self.log_handler, self.supabase_client)
+        osu_client = await init_obj.setup_osu_client(osu_auth)
+        discord_client = init_obj.setup_discord_client()
+        db_handler = WebDatabaseHandler(log_handler, supabase_client)
+        osu_api_handler = OsuAPI_Handler(log_handler, osu_client)
+        discord_api_handler = DiscordAPI_Handler(log_handler, discord_client)
+        asyncio.create_task(discord_api_handler.start())
 
-        return self
+        return cls(
+            log_handler=log_handler,
+            osu_auth=osu_auth,
+            supabase_client=supabase_client,
+            osu_client=osu_client,
+            db_handler=db_handler,
+            osu_api_handler=osu_api_handler,
+            discord_api_handler=discord_api_handler,
+        )
 
     async def get_current_table(self, league_name: str) -> list[int, dict[str, Any]]:
         available_tables = [t.value for t in ShowTable]
@@ -172,7 +201,7 @@ class WebHelper:
         ii = round(numerator / hours, 2)
         return ii
 
-    async def add_user(self, player_data: dict[str, Any]) -> None:
+    async def add_user(self, player_data: dict[str, Any]):
         try:
             await (
                 self.supabase_client.table(TableMiscellaneous.DISCORD_OSU)
@@ -269,7 +298,7 @@ class WebHelper:
             await self.log_handler.report_error("WebHelper.load_validity()", error)
             return FuncStatus.BAD_REQ
         try:
-            discord_id = int(str(discord_id).strip())
+            discord_id = str(discord_id).strip()
         except Exception as error:
             await self.log_handler.report_error(
                 "WebHelper.load_validity()",
@@ -312,3 +341,22 @@ class WebHelper:
                 f"Error for user with osu_id {osu_id}",
             )
             return FuncStatus.ERROR
+
+    async def get_user_top_play_info(self, discord_id: int) -> dict[str, Any]:
+        result1 = await self.db_handler.get_top_play(discord_id)
+        result2 = await self.osu_api_handler.get_top_play_info(
+            result1[0]["top_play_id"]
+        )
+        result = result1[0] | result2
+        return result
+
+    async def get_user_profile(self, discord_id: int) -> dict[str, Any]:
+        user_prof = self.db_handler.get_user_profile(discord_id)
+        member_info = self.discord_api_handler.get_member_info(discord_id)
+        result1, result2 = await asyncio.gather(user_prof, member_info)
+        result = result1 | result2
+        return result
+
+    async def get_user_rivals(self, osu_username: str) -> dict[str, Any]:
+        result = await self.db_handler.get_player_rivals(osu_username)
+        return result

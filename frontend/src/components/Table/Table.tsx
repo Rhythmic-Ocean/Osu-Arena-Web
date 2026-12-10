@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import './Table.css'
 import type { LeagueRow, PointsRow, RivalsRow, TableApiResponse } from '../../types/table_types';
+import { Link } from 'react-router-dom';
 
 const apiBase = import.meta.env.VITE_API_BASE_URL;
 const apiProfile = import.meta.env.VITE_OSU_PIC_API
@@ -124,15 +125,22 @@ function PointsRows({ rows }: { rows: PointsRow[] }) {
                   style={{ width: '24px', height: '24px', objectFit: 'contain' }}
                 />
 
-                {/* 2. osu! Profile Picture */}
-                <img
-                  src={`${apiProfile}${r.osu_id}`}
-                  alt={`${r.osu_username} profile`}
-                  style={{ width: '24px', height: '24px', objectFit: 'cover', borderRadius: '4px' }}
-                />
+                <Link
+                  to={`/profile/${encodeURIComponent(r.osu_username)}/${r.discord_id}`}
+                  className="profile-cell"
+                >
+                  <div className="player-cell">
+                    {/* 2. osu! Profile Picture */}
+                    <img
+                      src={`${apiProfile}${r.osu_id}`}
+                      alt={`${r.osu_username} profile`}
+                      style={{ width: '24px', height: '24px', objectFit: 'cover', borderRadius: '4px' }}
+                    />
 
-                {/* 3. Username */}
-                <span><strong>{r.osu_username}</strong></span>
+                    {/* 3. Username */}
+                    <span><strong>{r.osu_username}</strong></span>
+                  </div>
+                </Link>
 
               </div>
             </td>
@@ -167,26 +175,37 @@ function RivalsRows({ rows }: { rows: RivalsRow[] }) {
                   alt={r.league}
                   style={{ width: '24px', height: '24px', objectFit: 'contain' }}
                 />
+                <Link
+                  to={`/profile/${encodeURIComponent(r.challenger)}/${r.challenger_discord_id}`}
+                  className="profile-cell"
+                >
+                  <div className="player-cell">
+                    {/* Challenger Avatar & Name */}
+                    <img
+                      src={`${apiProfile}${r.challenger_osu_id}`}
+                      alt={r.challenger}
+                      style={{ width: '24px', height: '24px', objectFit: 'cover', borderRadius: '4px', verticalAlign: 'middle', marginRight: '4px' }}
+                    />
+                    <strong>{r.challenger}</strong> ({r.challenger_stats ?? '-'}pp)
+                  </div>
+                </Link>
 
-                <span>
-                  {/* Challenger Avatar & Name */}
-                  <img
-                    src={`${apiProfile}${r.challenger_osu_id}`}
-                    alt={r.challenger}
-                    style={{ width: '24px', height: '24px', objectFit: 'cover', borderRadius: '4px', verticalAlign: 'middle', marginRight: '4px' }}
-                  />
-                  <strong>{r.challenger}</strong> ({r.challenger_stats ?? '-'}pp)
+                {' vs '}
 
-                  {' vs '}
-
-                  {/* Challenged Avatar & Name */}
-                  <img
-                    src={`${apiProfile}${r.challenged_osu_id}`}
-                    alt={r.challenged}
-                    style={{ width: '24px', height: '24px', objectFit: 'cover', borderRadius: '4px', verticalAlign: 'middle', marginLeft: '4px', marginRight: '4px' }}
-                  />
-                  <strong>{r.challenged}</strong> ({r.challenged_stats ?? '-'}pp)
-                </span>
+                {/* Challenged Avatar & Name */}
+                <Link
+                  to={`/profile/${encodeURIComponent(r.challenged)}/${r.challenged_discord_id}`}
+                  className="profile-cell"
+                >
+                  <div className="player-cell">
+                    <img
+                      src={`${apiProfile}${r.challenged_osu_id}`}
+                      alt={r.challenged}
+                      style={{ width: '24px', height: '24px', objectFit: 'cover', borderRadius: '4px', verticalAlign: 'middle', marginLeft: '4px', marginRight: '4px' }}
+                    />
+                    <strong>{r.challenged}</strong> ({r.challenged_stats ?? '-'}pp)
+                  </div>
+                </Link>
 
               </div>
             </td>
@@ -194,7 +213,7 @@ function RivalsRows({ rows }: { rows: RivalsRow[] }) {
           </tr>
         ))}
       </tbody>
-    </table>
+    </table >
 
   );
 }

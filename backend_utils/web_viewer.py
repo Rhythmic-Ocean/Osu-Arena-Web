@@ -1,4 +1,6 @@
+import asyncio
 import sys
+import time
 from quart import request, session, jsonify
 from quart.views import MethodView
 from itsdangerous import URLSafeSerializer
@@ -37,21 +39,17 @@ class AuthCallbackAPI(MethodView):
 
         helper: WebHelper = await self.get_helper()
 
-        # 1. Validate the encrypted state from Discord
         state_data, status_code = await self._validate_state(helper, load)
         if status_code != 200:
             return jsonify(state_data), status_code
 
-        discord_id = state_data["discord_id"]
+        discord_id = str(state_data["discord_id"])
         discord_name = state_data["discord_name"]
 
-        # 2. Check if this Discord user is already linked
         existing_data, status_code = await self._check_existing_user(helper, discord_id)
         if status_code != 200 or existing_data.get("authenticated"):
-            # Either an error occurred, or they are successfully logged in via existing account
             return jsonify(existing_data), status_code
 
-        # 3. Process new account link with osu! API
         link_data, status_code = await self._link_new_user(
             helper, code, discord_id, discord_name
         )
@@ -61,7 +59,7 @@ class AuthCallbackAPI(MethodView):
         try:
             data = self.serializer.loads(load)
             discord_name = data.get("user_name")
-            discord_id = data.get("user_id")
+            discord_id = str(data.get("user_id"))
             created_at = data.get("created_at")
         except Exception as e:
             await helper.log_handler.report_error("HomeView Decrypt", e)
@@ -105,6 +103,7 @@ class AuthCallbackAPI(MethodView):
                 "league": entry["league"],
                 "osu_id": entry["osu_id"],
                 "avatar_url": avatar_url,
+                "discord_id": discord_id,
                 "msg": "You already have a linked account. Contact admin to change it.",
             }
             return {"authenticated": True, "user": session["user_data"]}, 200
@@ -175,10 +174,12 @@ class AuthCallbackAPI(MethodView):
 
         except Exception as e:
             await helper.log_handler.report_error("HomeView._link_new_user", e)
-            return {
-                "error": "internal_error",
-                "message": "An unexpected error occurred while linking your account.",
-            }, 500
+            return jsonify(
+                {
+                    "error": "internal_error",
+                    "message": "An unexpected error occurred while linking your account.",
+                }
+            ), 500
 
 
 class CurrentUserAPI(MethodView):
@@ -186,10 +187,88 @@ class CurrentUserAPI(MethodView):
         self.get_helper = get_helper_func
 
     async def get(self):
-        self.helper = await self.get_helper()
+        self.helper: WebHelper = await self.get_helper()
         user = session.get("user_data")
         if not user:
             return jsonify({"authenticated": False, "user": None})
         if await self.helper.check_ouser_existence(user["osu_id"]) is None:
             return jsonify({"authenticated": False, "user": None})
-        return jsonify({"authenticated": True, "user": user})
+
+        if "discord_id" in user:
+            user["discord_id"] = str(user["discord_id"])
+        if "osu_id" in user:
+            user["osu_id"] = str(user["osu_id"])
+        return jsonify({"authenticated": True, "user": user}), 200
+
+
+class UserTopPlayAPI(MethodView):
+    def __init__(self, get_helper_func):
+        self.get_helper = get_helper_func
+
+    async def get(self, discord_id: int):
+        self.helper: WebHelper = await self.get_helper()
+        result = await self.helper.get_user_top_play_info(discord_id)
+        if "discord_id" in result:
+            result["discord_id"] = str(result["discord_id"])
+        if "osu_id" in result:
+            result["osu_id"] = str(result["osu_id"])
+        return jsonify(result), 200
+
+
+async def timed(label: str, coro):
+    start = time.perf_counter()
+    res = await coro
+    print(f"[TIMING] {label}: {time.perf_counter() - start:.3f}s", flush=True)
+    return res
+
+
+class UserProfileAPI(MethodView):
+    def __init__(self, get_helper_func):
+        self.get_helper = get_helper_func
+
+    async def get(self, osu_username: str, discord_id: int):
+        helper: WebHelper = await self.get_helper()
+        try:
+            # getting discord and osu profile stuff
+            t0 = time.perf_counter()
+            result1, result2, result3 = await asyncio.gather(
+                timed("profile", helper.get_user_profile(discord_id)),
+                timed("top_play", helper.get_user_top_play_info(discord_id)),
+                timed("rivals", helper.get_user_rivals(osu_username)),
+            )
+            print(f"[TIMING] TOTAL: {time.perf_counter() - t0:.3f}s", flush=True)
+
+            result = result1 | result2 | result3
+
+            if "discord_id" in result:
+                result["discord_id"] = str(result["discord_id"])
+            if "osu_id" in result:
+                result["osu_id"] = str(result["osu_id"])
+            return jsonify(result), 200
+        except Exception as error:
+            await helper.log_handler.report_error("UserProfileAPI.get", error)
+            return jsonify(
+                {
+                    "error": "internal_error",
+                    "message": "An unexpected error occurred while grabbing profile",
+                }
+            ), 500
+
+
+class UserRivalsAPI(MethodView):
+    def __init__(self, get_helper_func):
+        self.get_helper = get_helper_func
+
+    async def get(self, osu_username: str):
+        helper: WebHelper = await self.get_helper()
+        try:
+            result = await helper.get_user_rivals(osu_username)
+            return jsonify(result), 200
+        except Exception as error:
+            await helper.log_handler.report_error("UserRivalsAPI.get", error)
+            return jsonify(
+                {
+                    "error": "internal_error",
+                    "message": "An unexpected error occurred while grabbing rivals",
+                }
+            ), 500

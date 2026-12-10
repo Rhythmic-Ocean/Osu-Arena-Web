@@ -62,6 +62,15 @@
   width: 24px;
   height: 24px;
   object-fit: contain;
-  /* Prevents the image from stretching if it isn't perfectly square */
   vertical-align: middle;
+}
+
+.profile-cell {
+  text-decoration: none;
+  color: black;
+}
+
+.player-cell:hover {
+  transform: translateY(-1px) scale(1.03);
+  opacity: 0.92;
 }
