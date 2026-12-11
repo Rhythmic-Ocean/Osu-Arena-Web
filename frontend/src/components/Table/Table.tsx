@@ -56,14 +56,17 @@ export default function Table({ table_name }: TableProps) {
   return (
     <section className="table-card">
       <h3>{data.title}</h3>
-      {isRivals ? (
-        <RivalsRows rows={data.rows as RivalsRow[]} />
-      ) : isLeague ? (
-        <LeagueRows rows={data.rows as LeagueRow[]} />
-      ) : (
-        <PointsRows rows={data.rows as PointsRow[]} />
-      )}
+      <div className="table-scroll">
+        {isRivals ? (
+          <RivalsRows rows={data.rows as RivalsRow[]} />
+        ) : isLeague ? (
+          <LeagueRows rows={data.rows as LeagueRow[]} />
+        ) : (
+          <PointsRows rows={data.rows as PointsRow[]} />
+        )}
+      </div>
     </section>
+
   );
 }
 function LeagueRows({ rows }: { rows: LeagueRow[] }) {

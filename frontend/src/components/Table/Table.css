@@ -74,3 +74,21 @@
   transform: translateY(-1px) scale(1.03);
   opacity: 0.92;
 }
+
+.table-scroll {
+  max-height: 900px;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: white;
+}

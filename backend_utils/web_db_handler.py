@@ -161,7 +161,6 @@ class WebDatabaseHandler:
             response = (
                 await self.supabase_client.table(TableMiscellaneous.DISCORD_OSU)
                 .select(", ".join(query_selector))
-                .limit(15)
                 .order(point_type, desc=True)
                 .execute()
             )
