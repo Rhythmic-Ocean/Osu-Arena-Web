@@ -1,0 +1,59 @@
+.wip-card {
+  max-width: 480px;
+  margin: 4rem auto;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  background: rebeccapurple;
+  border: 1px solid rgba(255, 102, 171, 0.25);
+}
+
+.wip-badge {
+  font-weight: 700;
+  color: #ff66ab;
+  margin-bottom: 1rem;
+}
+
+.wip-title {
+  color: #ffffff;
+}
+
+.wip-message {
+  font-size: 0.95rem;
+  color: #b4b4c4;
+}
+
+.wip-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.wip-btn {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.wip-btn-primary {
+  background: #ff66ab;
+  color: #121218;
+  border: 1px solid #ff66ab;
+}
+
+.wip-btn-primary:hover {
+  background: #ff80b9;
+}
+
+.wip-btn-secondary {
+  background: transparent;
+  color: #e4e4ec;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.wip-btn-secondary:hover {
+  border-color: rgba(255, 102, 171, 0.5);
+  background: rgba(255, 255, 255, 0.05);
+}
