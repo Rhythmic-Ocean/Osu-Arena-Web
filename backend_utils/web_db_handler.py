@@ -113,13 +113,13 @@ class WebDatabaseHandler:
                 await self.supabase_client.table(league)
                 .select(query_selector)
                 .order(LeagueColumn.PP_CHANGE, desc=True)
-                .limit(15)
                 .execute()
             )
             rows = response.data if response and response.data else []
             # Injecting rank index
             for idx, row in enumerate(rows, start=1):
                 row["rank"] = idx
+                row["osu_id"] = row["osu_id"]["osu_id"]
                 if row.get(DiscordOsuColumn.DISCORD_ID) is not None:
                     row[DiscordOsuColumn.DISCORD_ID] = str(
                         row[DiscordOsuColumn.DISCORD_ID]

@@ -92,3 +92,57 @@
   z-index: 2;
   background-color: white;
 }
+
+.title-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.league-title h3 {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+
+  background: linear-gradient(135deg, #ffffff 0%, #cccccc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.league-master h3 {
+  background-image: linear-gradient(135deg, #f3d5ff 0%, #b8d8ff 50%, #5ee0ff 100%);
+}
+
+.league-elite h3 {
+  background-image: linear-gradient(135deg, #f0b8ff 0%, #c056ff 50%, #7b2cbf 100%);
+}
+
+.league-diamond h3 {
+  background-image: linear-gradient(135deg, #e0f7ff 0%, #6ee2ff 50%, #2b9cff 100%);
+}
+
+.league-platinum h3 {
+  background-image: linear-gradient(135deg, #d8ffe8 0%, #4be895 50%, #10b968 100%);
+}
+
+.league-gold h3 {
+  background-image: linear-gradient(135deg, #fff3b0 0%, #ffd23f 50%, #d49400 100%);
+}
+
+.league-silver h3 {
+  background-image: linear-gradient(135deg, #ffffff 0%, #d0d7de 50%, #8c959f 100%);
+}
+
+.league-bronze h3 {
+  background-image: linear-gradient(135deg, #f6cba4 0%, #d9823b 50%, #8c4a18 100%);
+}
+
+.league-novice h3 {
+  background-image: none;
+  color: #9ca3af;
+}

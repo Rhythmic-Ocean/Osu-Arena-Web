@@ -54,18 +54,39 @@ export default function Table({ table_name }: TableProps) {
   const isLeague = !isRivals && 'pp_change' in first;
 
   return (
-    <section className="table-card">
-      <h3>{data.title}</h3>
-      <div className="table-scroll">
-        {isRivals ? (
-          <RivalsRows rows={data.rows as RivalsRow[]} />
-        ) : isLeague ? (
-          <LeagueRows rows={data.rows as LeagueRow[]} />
-        ) : (
-          <PointsRows rows={data.rows as PointsRow[]} />
-        )}
-      </div>
-    </section>
+    <div>
+      {isLeague ? (
+        <section className="table-card">
+          <div className="title-container">
+            <img
+              src={`/badges/${data.title.toLowerCase()}.png`}
+              alt={data.title}
+              style={{ width: '100px', height: '100px', objectFit: 'contain' }}
+            />
+            <div className={`league-title league-${data.title.toLowerCase()}`}>
+              <h3>
+                {data.title}
+              </h3>
+            </div>
+          </div>
+          <div className="table-scroll">
+            <LeagueRows rows={data.rows as LeagueRow[]} />
+          </div>
+        </section>
+      ) :
+        <section className="table-card">
+          <h3>{data.title}</h3>
+          <div className="table-scroll">
+            {isRivals ? (
+              <RivalsRows rows={data.rows as RivalsRow[]} />
+            ) : (
+              <PointsRows rows={data.rows as PointsRow[]} />
+            )}
+          </div>
+        </section>
+      }
+    </div>
+
 
   );
 }
@@ -79,7 +100,7 @@ function LeagueRows({ rows }: { rows: LeagueRow[] }) {
           <th>Initial PP</th>
           <th>Current PP</th>
           <th>Change</th>
-          <th>%</th>
+          <th>% Change</th>
           <th>II</th>
         </tr>
       </thead>
@@ -87,7 +108,28 @@ function LeagueRows({ rows }: { rows: LeagueRow[] }) {
         {rows.map((r) => (
           <tr key={`${r.rank}-${r.osu_username}`}>
             <td>{r.rank}</td>
-            <td>{r.osu_username}</td>
+
+            <td style={{ color: 'black', fontWeight: 'normal', padding: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
+
+                <Link
+                  to={`/profile/${encodeURIComponent(r.osu_username)}/${r.discord_id}`}
+                  className="profile-cell"
+                >
+                  <div className="player-cell">
+                    <img
+                      src={`${apiProfile}${r.osu_id}`}
+                      alt={`${r.osu_username} profile`}
+                      style={{ width: '24px', height: '24px', objectFit: 'cover', borderRadius: '4px' }}
+                    />
+
+                    {/* 3. Username */}
+                    <span><strong>{r.osu_username}</strong></span>
+                  </div>
+                </Link>
+
+              </div>
+            </td>
             <td>{r.initial_pp}</td>
             <td>{r.current_pp}</td>
             <td>{r.pp_change >= 0 ? `+${r.pp_change}` : r.pp_change}</td>
@@ -121,19 +163,23 @@ function PointsRows({ rows }: { rows: PointsRow[] }) {
             <td style={{ color: 'black', fontWeight: 'normal', padding: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
 
-                {/* 1. League Badge */}
-                <img
-                  src={`/badges/${r.league.toLowerCase()}.png`}
-                  alt={r.league}
-                  style={{ width: '24px', height: '24px', objectFit: 'contain' }}
-                />
+                <Link
+                  to={`/leaderboards/${r.league.toLocaleLowerCase()}`}
+                  className="profile-cell"
+                >
+                  <img
+                    src={`/badges/${r.league.toLowerCase()}.png`}
+                    alt={r.league}
+                    style={{ width: '24px', height: '24px', objectFit: 'contain' }}
+                    className='player-cell'
+                  />
+                </Link>
 
                 <Link
                   to={`/profile/${encodeURIComponent(r.osu_username)}/${r.discord_id}`}
                   className="profile-cell"
                 >
                   <div className="player-cell">
-                    {/* 2. osu! Profile Picture */}
                     <img
                       src={`${apiProfile}${r.osu_id}`}
                       alt={`${r.osu_username} profile`}
@@ -173,11 +219,18 @@ function RivalsRows({ rows }: { rows: RivalsRow[] }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap' }}>
 
                 {/* League Badge */}
-                <img
-                  src={`/badges/${r.league.toLowerCase()}.png`}
-                  alt={r.league}
-                  style={{ width: '24px', height: '24px', objectFit: 'contain' }}
-                />
+
+                <Link
+                  to={`/leaderboards/${r.league.toLocaleLowerCase()}`}
+                  className="profile-cell"
+                >
+                  <img
+                    src={`/badges/${r.league.toLowerCase()}.png`}
+                    alt={r.league}
+                    style={{ width: '24px', height: '24px', objectFit: 'contain' }}
+                    className='player-cell'
+                  />
+                </Link>
                 <Link
                   to={`/profile/${encodeURIComponent(r.challenger)}/${r.challenger_discord_id}`}
                   className="profile-cell"

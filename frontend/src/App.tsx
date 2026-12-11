@@ -6,6 +6,7 @@ import Footer from './components/Footer/Footer';
 import Home from './pages/Home/Home';
 import type { UserProfile } from './types/user';
 import DashBoard from './pages/DashBoard/DashBoard'; // Adjust path as needed
+import LeaderBoard from './pages/Leaderboard/LeaderBoard'; // Adjust path as needed
 
 const apiBase = import.meta.env.VITE_API_BASE_URL;
 
@@ -31,6 +32,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home onAuthSuccess={setUser} />} />
           <Route path="/profile/:osu_username/:discord_id" element={<DashBoard />} />
+          <Route path="/leaderboards/:league" element={<LeaderBoard />} />
         </Routes>
       </div>
       <div className="app-footer">
